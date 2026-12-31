@@ -1,0 +1,40 @@
+`timescale 1ns/1ps
+// Part A: Boolean expressions transcribed from the assignment image.
+// A' denotes NOT A, + denotes OR, and adjacency denotes AND.
+module boolean_algebra_collection(
+    input wire A, B, C,
+    output wire F1, F2, F3, F4, F5,
+    output wire F6, F7, F8, F9, F10
+);
+    // Q1: AB + A'B + AB' = A + B
+    assign F1 = (A & B) | (~A & B) | (A & ~B);
+
+    // Q2: AB + AC + A'B + BC = B + AC
+    assign F2 = (A & B) | (A & C) | (~A & B) | (B & C);
+
+    // Q3: (A+B)(A+B')(A'+C) = AC
+    assign F3 = (A | B) & (A | ~B) & (~A | C);
+
+    // Q4: A'B + AB + AB' + A'B' = 1
+    assign F4 = (~A & B) | (A & B) | (A & ~B) | (~A & ~B);
+
+    // Q5: (A+B+C)(A+B'+C)(A'+B+C) = (A+C)(B+C)
+    assign F5 = (A | B | C) & (A | ~B | C) & (~A | B | C);
+
+    // Q6: AB + AC + BC + ABC' (the last product is absorbed by AB)
+    assign F6 = (A & B) | (A & C) | (B & C) | (A & B & ~C);
+
+    // Q7: (A+B)(A'+C)(B'+C) = C(A+B)
+    assign F7 = (A | B) & (~A | C) & (~B | C);
+
+    // Q8: A'B'C + A'BC + AB'C + ABC = C
+    assign F8 = (~A & ~B & C) | (~A & B & C) |
+                (A & ~B & C) | (A & B & C);
+
+    // Q9: (A+B+C')(A+B'+C')(A'+B+C') = C' + AB
+    assign F9 = (A | B | ~C) & (A | ~B | ~C) & (~A | B | ~C);
+
+    // Q10: A'B + AB' + AB + A'B'C = A + B + C
+    assign F10 = (~A & B) | (A & ~B) | (A & B) |
+                 (~A & ~B & C);
+endmodule
