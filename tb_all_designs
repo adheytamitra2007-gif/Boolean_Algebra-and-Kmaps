@@ -1,0 +1,90 @@
+`timescale 1ns/1ps
+module tb_all_designs;
+    reg A, B, C;
+    wire F1,F2,F3,F4,F5,F6,F7,F8,F9,F10;
+    wire F11,F12,F13,F14,F15,F16,F17,F18,F19,F20;
+    integer i, errors;
+
+    boolean_algebra_collection part_a(
+        .A(A),.B(B),.C(C),
+        .F1(F1),.F2(F2),.F3(F3),.F4(F4),.F5(F5),
+        .F6(F6),.F7(F7),.F8(F8),.F9(F9),.F10(F10)
+    );
+
+    kmap_collection part_b(
+        .A(A),.B(B),.C(C),
+        .F11(F11),.F12(F12),.F13(F13),.F14(F14),.F15(F15),
+        .F16(F16),.F17(F17),.F18(F18),.F19(F19),.F20(F20)
+    );
+
+    // Expected Part A values, calculated from the expressions in the assignment.
+    reg [9:0] expected_a;
+    reg [9:0] actual_a;
+    // Expected Part B values, calculated from the specified minterm/maxterm sets.
+    reg [9:0] expected_b;
+    reg [9:0] actual_b;
+
+    function integer contains3;
+        input integer index;
+        input integer m0,m1,m2,m3,m4,m5,m6,m7;
+        begin
+            contains3 = (index==m0)||(index==m1)||(index==m2)||(index==m3)||
+                        (index==m4)||(index==m5)||(index==m6)||(index==m7);
+        end
+    endfunction
+
+    initial begin
+        $dumpfile("all_designs_waveform.vcd");
+        $dumpvars(0,tb_all_designs);
+        errors=0;
+        $display("Checking all 20 functions over all 8 input combinations...");
+        $display("A B C | Part-A outputs F1..F10 | Part-B outputs F11..F20");
+
+        for (i=0; i<8; i=i+1) begin
+            {A,B,C}=i[2:0];
+            #5;
+
+            actual_a={F1,F2,F3,F4,F5,F6,F7,F8,F9,F10};
+            expected_a[9]=(A|B);
+            expected_a[8]=(B|(A&C));
+            expected_a[7]=(A&C);
+            expected_a[6]=1'b1;
+            expected_a[5]=((A|C)&(B|C));
+            expected_a[4]=((A&B)|(A&C)|(B&C));
+            expected_a[3]=(C&(A|B));
+            expected_a[2]=C;
+            expected_a[1]=(~C|(A&B));
+            expected_a[0]=(A|B|C);
+
+            // For 2-variable K-map functions, C is intentionally ignored.
+            actual_b={F11,F12,F13,F14,F15,F16,F17,F18,F19,F20};
+            expected_b[9]=(A|~B);
+            expected_b[8]=~(A^B);
+            expected_b[7]=1'b1;
+            expected_b[6]=B;
+            expected_b[5]=(B|(~A&~C));
+            expected_b[4]=C;
+            expected_b[3]=C;
+            expected_b[2]=((A&C)|(B&~C)|(~A&~B));
+            expected_b[1]=(~A|C);
+            expected_b[0]=~C;
+
+            if (actual_a !== expected_a) begin
+                $display("PART A FAIL at ABC=%b%b%b actual=%b expected=%b",
+                         A,B,C,actual_a,expected_a);
+                errors=errors+1;
+            end
+            if (actual_b !== expected_b) begin
+                $display("PART B FAIL at ABC=%b%b%b actual=%b expected=%b",
+                         A,B,C,actual_b,expected_b);
+                errors=errors+1;
+            end
+        end
+
+        if (errors==0)
+            $display("PASS: all 20 designs verified for all input combinations.");
+        else
+            $display("FAIL: %0d verification error(s).",errors);
+        $finish;
+    end
+endmodule
